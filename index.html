@@ -237,10 +237,23 @@ select.status{width:auto;padding:7px 10px;font-size:13.5px}
   </div>
 </div>
 
+<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v4-diag</div>
 <div class="toast" id="toast"></div>
+<div id="errBanner" style="display:none;position:fixed;inset:auto 8px 8px 8px;background:#a3352c;color:#fff;padding:14px;border-radius:10px;font-size:14px;z-index:99;max-height:60vh;overflow:auto"></div>
 
 <script>
 'use strict';
+window.__versi = 'v4-diag';
+window.onerror = function(msg, src, line) {
+  var b = document.getElementById('errBanner');
+  if (b) { b.style.display = ''; b.textContent = 'ERROR: ' + msg + ' (baris ' + line + ') — mohon foto layar ini dan laporkan ke pengelola.'; }
+  return false;
+};
+try { sessionStorage.setItem('__tes','1'); sessionStorage.removeItem('__tes'); }
+catch(e) {
+  var b2 = document.getElementById('errBanner');
+  if (b2) { b2.style.display = ''; b2.textContent = 'PERINGATAN: penyimpanan browser diblokir (mode privat?). Login admin mungkin tidak bertahan.'; }
+}
 /* ---------- penyimpanan ---------- */
 const KEY_P = 'desa_pengajuan';     // riwayat warga (di perangkat warga)
 const KEY_A = 'desa_admin';         // arsip admin (di perangkat admin)
