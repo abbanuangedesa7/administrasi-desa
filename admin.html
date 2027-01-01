@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Petugas — Desa Abbanuange</title>
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1c2b23; --muted:#6b7a70;
+  --line:#e3e0d6; --accent:#2f6b3f; --accent-ink:#fff; --accent-soft:#e8f1e8;
+  --warn:#b3541e; --danger:#a3352c; --ok:#2f6b3f; --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15.5px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+header.site{background:var(--accent);color:#fff;padding:18px 16px}
+header.site .wrap{padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.brand b{font-size:16px;display:block;line-height:1.25}
+.brand span{font-size:12.5px;opacity:.85;display:block}
+.back-link{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:8px;font-size:13.5px;cursor:pointer;flex:none;text-decoration:none;display:inline-block}
+.back-link:hover{background:rgba(255,255,255,.25)}
+h2{font-size:20px;margin:26px 0 6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.card h3{font-size:13px;margin-bottom:14px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.file-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:7px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.baru{background:#fdf0e3;color:var(--warn)}
+.pill.proses{background:#e7eefb;color:#2a5da8}
+.pill.selesai{background:var(--accent-soft);color:var(--ok)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.item .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.item .top b{font-size:15px}
+.item .meta{font-size:13px;color:var(--muted);margin-top:3px}
+.item .row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+select.status{width:auto;padding:7px 10px;font-size:13.5px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.stat{font-size:13px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14.5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <b>Desa Abbanuange</b>
+        <span>Panel Petugas — Layanan Administrasi</span>
+      </div>
+    </div>
+    <a class="back-link" href="index.html">← Halaman Warga</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div id="loginAdmin" class="card login-card" style="max-width:400px;margin:50px auto 0">
+    <h2 style="margin-top:0">Login Petugas</h2>
+    <p class="sub">Halaman ini khusus petugas desa. Masukkan kata sandi.</p>
+    <label>Kata Sandi</label>
+    <input type="password" id="passAdmin" style="margin-bottom:12px" autofocus>
+    <button class="btn" onclick="loginAdmin()">Masuk</button>
+    <p class="file-note" id="loginErr" style="color:var(--danger);margin-top:10px"></p>
+  </div>
+
+  <div id="panelAdmin" style="display:none">
+    <h2 style="margin-top:18px">Panel Petugas</h2>
+    <p class="sub">Impor pesan WhatsApp yang masuk, kelola status pengajuan, dan ekspor arsip.</p>
+
+    <div class="card">
+      <h3>Impor dari Pesan WhatsApp</h3>
+      <p class="file-note" style="margin-bottom:8px">Salin (copy) pesan pengajuan yang dikirim warga via WhatsApp, lalu tempel di bawah. Data akan otomatis tersimpan.</p>
+      <textarea id="teksImpor" rows="7" placeholder="Tempel di sini pesan yang diawali '#PENGAJUAN#'..."></textarea>
+      <div style="margin-top:10px"><button class="btn sm" onclick="imporPesan()">Impor</button></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="cari" placeholder="Cari nama / NIK / jenis..." oninput="renderList()">
+      <select id="fStatus" class="status" onchange="renderList()">
+        <option value="">Semua status</option><option>Baru</option><option>Diproses</option><option>Selesai</option>
+      </select>
+      <span class="stat" id="statJumlah"></span>
+    </div>
+
+    <div id="daftarPengajuan"></div>
+
+    <div class="toolbar" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+      <button class="btn sm sec" onclick="eksporCSV()">Ekspor CSV (Excel)</button>
+      <button class="btn sm sec" onclick="eksporJSON()">Cadangkan (JSON)</button>
+      <label class="btn sm sec" style="cursor:pointer">Pulihkan Cadangan<input type="file" id="fileRestore" accept=".json" hidden onchange="restoreJSON(this)"></label>
+      <button class="btn sm sec" style="color:var(--danger);border-color:var(--danger)" onclick="gantiPass()">Ganti Kata Sandi</button>
+      <button class="btn sm sec" onclick="logoutAdmin()">Keluar</button>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Panel Petugas Desa Abbanuange · v5</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+window.__versi = 'v5-admin';
+window.onerror = function(msg, src, line) {
+  var b = document.getElementById('toast');
+  if (b) { b.textContent = 'ERROR: ' + msg + ' (baris ' + line + ')'; b.classList.add('show'); }
+  return false;
+};
+
+var KEY_A = 'desa_admin';
+var KEY_S = 'desa_pass';
+function load(k){ try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch(e){ return []; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ toast('Gagal menyimpan — penyimpanan browser diblokir'); } }
+function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&#38;','<':'&#60;','>':'&#62;','"':'&#34;',"'":'&#39;'}[c]; }); }
+function getPass(){ try { return localStorage.getItem(KEY_S) || 'desa2027'; } catch(e){ return 'desa2027'; } }
+function getSesi(){ try { return sessionStorage.getItem('desa_login'); } catch(e){ return window.__sesi || null; } }
+function setSesi(v){ try { sessionStorage.setItem('desa_login', v); } catch(e){} window.__sesi = v; }
+function nowID(){ try { return new Date().toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}); } catch(e){ return new Date().toString(); } }
+
+function loginAdmin(){
+  try {
+    if (document.getElementById('passAdmin').value === getPass()) {
+      setSesi('1');
+      document.getElementById('loginAdmin').style.display = 'none';
+      document.getElementById('panelAdmin').style.display = '';
+      document.getElementById('loginErr').textContent = '';
+      renderList();
+    } else document.getElementById('loginErr').textContent = 'Kata sandi salah.';
+  } catch(e){ toast('Terjadi error: ' + e.message); }
+}
+function logoutAdmin(){
+  setSesi(null);
+  document.getElementById('panelAdmin').style.display = 'none';
+  document.getElementById('loginAdmin').style.display = '';
+  document.getElementById('passAdmin').value = '';
+  window.scrollTo(0, 0);
+}
+function gantiPass(){
+  var p = prompt('Kata sandi baru (min. 6 karakter):');
+  if (p && p.length >= 6) { try { localStorage.setItem(KEY_S, p); } catch(e){} toast('Kata sandi diganti ✔'); }
+  else if (p !== null) toast('Minimal 6 karakter');
+}
+
+function imporPesan(){
+  try {
+    var t = document.getElementById('teksImpor').value;
+    var m = t.match(/#PENGAJUAN#([\s\S]*?)(?:#SELESAI#|$)/);
+    if (!m) return toast('Format pesan tidak dikenali');
+    var obj = {};
+    m[1].split('\n').forEach(function(baris){
+      var i = baris.indexOf(':');
+      if (i > 0) obj[baris.slice(0, i).trim()] = baris.slice(i + 1).trim();
+    });
+    var ekstra = [];
+    Object.keys(obj).forEach(function(k){ if (k.indexOf('Detail - ') === 0) ekstra.push([k.slice(9), obj[k]]); });
+    var data = { tiket: obj.Tiket || ('IMP-' + String(Date.now()).slice(-6)),
+      jenis: obj.Jenis || '-', nama: obj.Nama || '-', nik: obj.NIK || '-', hp: obj.HP || '-',
+      ttl: obj.TTL || '-', rtrw: (obj['RT/RW'] || '-'), dusun: obj.Dusun || '-',
+      alamat: obj.Alamat || '-', berkas: (obj.Berkas || '-').split(', ').filter(function(x){ return x && x !== '-'; }),
+      ekstra: ekstra,
+      ket: obj.Keterangan || '-', waktu: obj.Waktu || nowID(), status: 'Baru', masuk: nowID() };
+    var L = load(KEY_A);
+    for (var i = 0; i < L.length; i++) if (L[i].tiket === data.tiket) return toast('Tiket ' + data.tiket + ' sudah pernah diimpor');
+    L.unshift(data); save(KEY_A, L);
+    document.getElementById('teksImpor').value = '';
+    renderList(); toast('Pengajuan ' + data.tiket + ' tersimpan ✔');
+  } catch(e){ toast('Terjadi error: ' + e.message); }
+}
+
+function renderList(){
+  try {
+    var q = (document.getElementById('cari').value || '').toLowerCase();
+    var fs = document.getElementById('fStatus').value;
+    var L = load(KEY_A);
+    var tampil = L.slice();
+    if (q) tampil = tampil.filter(function(x){ return (x.nama + ' ' + x.nik + ' ' + x.jenis + ' ' + x.tiket).toLowerCase().indexOf(q) >= 0; });
+    if (fs) tampil = tampil.filter(function(x){ return x.status === fs; });
+    document.getElementById('statJumlah').textContent =
+      'Total ' + L.length + ' pengajuan — Baru: ' + L.filter(function(x){ return x.status === 'Baru'; }).length;
+    var el = document.getElementById('daftarPengajuan');
+    if (!tampil.length) {
+      el.innerHTML = '<div class="empty">' + (L.length ? 'Tidak ada pengajuan yang cocok dengan filter.' : 'Belum ada pengajuan. Impor pesan WhatsApp di atas untuk memulai.') + '</div>';
+      return;
+    }
+    var html = '';
+    tampil.forEach(function(x){
+      var ekstraHtml = (x.ekstra || []).map(function(p){ return '<span class="meta">• ' + esc(p[0]) + ': ' + esc(p[1]) + '</span><br>'; }).join('');
+      html += '<div class="item"><div class="top"><div><b>' + esc(x.nama) + '</b> <span class="pill ' + String(x.status).toLowerCase() + '">' + esc(x.status) + '</span><br>' +
+        '<span class="meta">' + esc(x.tiket) + ' · ' + esc(x.jenis) + ' · NIK ' + esc(x.nik) + ' · HP ' + esc(x.hp) + '</span><br>' +
+        '<span class="meta">RT/RW ' + esc(x.rtrw) + ' · Dusun ' + esc(x.dusun) + ' · ' + esc(x.alamat) + '</span><br>' +
+        '<span class="meta">Berkas: ' + esc((x.berkas || []).join(', ') || '-') + ' · Ket: ' + esc(x.ket) + '</span><br>' +
+        ekstraHtml +
+        '<span class="meta">Diajukan: ' + esc(x.waktu) + ' · Diimpor: ' + esc(x.masuk || '-') + '</span></div>' +
+        '<select class="status" onchange="ubahStatus(\'' + esc(x.tiket) + '\', this.value)">' +
+        '<option' + (x.status === 'Baru' ? ' selected' : '') + '>Baru</option>' +
+        '<option' + (x.status === 'Diproses' ? ' selected' : '') + '>Diproses</option>' +
+        '<option' + (x.status === 'Selesai' ? ' selected' : '') + '>Selesai</option></select></div>' +
+        '<div class="row-actions">' +
+        '<a class="btn sm wa" style="background:#1f8a4c;color:#fff;text-decoration:none" href="https://wa.me/' + esc(String(x.hp).replace(/\D/g, '')) + '?text=' + encodeURIComponent('Halo ' + x.nama + ', pengajuan ' + x.tiket + ' (' + x.jenis + ') kini berstatus: ' + x.status + '. Terima kasih.') + '" target="_blank" rel="noopener">Balas via WA</a>' +
+        '<button class="btn sm sec" onclick="hapus(\'' + esc(x.tiket) + '\')">Hapus</button></div></div>';
+    });
+    el.innerHTML = html;
+  } catch(e){ toast('Terjadi error: ' + e.message); }
+}
+function ubahStatus(tiket, status){
+  var L = load(KEY_A);
+  for (var i = 0; i < L.length; i++) if (L[i].tiket === tiket) L[i].status = status;
+  save(KEY_A, L); renderList(); toast('Status ' + tiket + ' → ' + status);
+}
+function hapus(tiket){
+  if (!confirm('Hapus pengajuan ' + tiket + '?')) return;
+  save(KEY_A, load(KEY_A).filter(function(x){ return x.tiket !== tiket; }));
+  renderList();
+}
+
+function unduh(nama, isi, tipe){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([isi], {type: tipe}));
+  a.download = nama; a.click();
+}
+function eksporCSV(){
+  var L = load(KEY_A);
+  if (!L.length) return toast('Belum ada data');
+  var kol = ['tiket','waktu','masuk','status','jenis','nama','nik','hp','ttl','rtrw','dusun','alamat','berkas','ekstra','ket'];
+  var baris = [kol.join(';')];
+  L.forEach(function(x){
+    baris.push(kol.map(function(k){
+      var v;
+      if (k === 'ekstra') v = (x.ekstra || []).map(function(p){ return p[0] + '=' + p[1]; }).join(' | ');
+      else { v = x[k]; if (v === undefined || v === null) v = k === 'berkas' ? (x.berkas || []).join(', ') : ''; }
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    }).join(';'));
+  });
+  unduh('arsip-pengajuan-desa.csv', '\ufeff' + baris.join('\n'), 'text/csv'); toast('CSV terunduh ✔');
+}
+function eksporJSON(){ unduh('cadangan-desa.json', JSON.stringify(load(KEY_A)), 'application/json'); toast('Cadangan terunduh ✔'); }
+function restoreJSON(inp){
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){ try {
+    var d = JSON.parse(r.result);
+    if (!Array.isArray(d)) throw 0;
+    save(KEY_A, d); renderList(); toast('Cadangan dipulihkan ✔');
+  } catch(e){ toast('File cadangan tidak valid'); } };
+  r.readAsText(f); inp.value = '';
+}
+
+var toastT;
+function toast(msg){
+  var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* login otomatis jika sesi masih aktif */
+if (getSesi() === '1') loginAdmin();
+</script>
+</body>
+</html>
