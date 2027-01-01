@@ -245,10 +245,12 @@ select.status{width:auto;padding:7px 10px;font-size:13.5px}
 const KEY_P = 'desa_pengajuan';     // riwayat warga (di perangkat warga)
 const KEY_A = 'desa_admin';         // arsip admin (di perangkat admin)
 const KEY_S = 'desa_pass';
-const load = k => JSON.parse(localStorage.getItem(k) || '[]');
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const getPass = () => localStorage.getItem(KEY_S) || 'desa2027';
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch(e){ return []; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ toast('Gagal menyimpan — penyimpanan browser diblokir'); } };
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({'&':'&#38;','<':'&#60;','>':'&#62;','"':'&#34;',"'":'&#39;'}[c]));
+const getPass = () => { try { return localStorage.getItem(KEY_S) || 'desa2027'; } catch(e){ return 'desa2027'; } };
+const getSesi = () => { try { return sessionStorage.getItem('desa_login'); } catch(e){ return window.__sesi || null; } };
+const setSesi = v => { try { sessionStorage.setItem('desa_login', v); } catch(e){} window.__sesi = v; };
 const nowID = () => new Date().toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'});
 
 /* ---------- form publik ---------- */
@@ -315,29 +317,34 @@ document.getElementById('fPengajuan').onsubmit = e => {
 
 /* ---------- admin ---------- */
 function bukaAdmin(){
-  document.getElementById('publik').style.display = 'none';
-  document.getElementById('admin').style.display = '';
-  const sudah = sessionStorage.getItem('desa_login') === '1';
-  document.getElementById('loginAdmin').style.display = sudah ? 'none' : '';
-  document.getElementById('panelAdmin').style.display = sudah ? '' : 'none';
-  if (sudah) renderList();
+  try {
+    document.getElementById('publik').style.display = 'none';
+    document.getElementById('admin').style.display = '';
+    const sudah = getSesi() === '1';
+    document.getElementById('loginAdmin').style.display = sudah ? 'none' : '';
+    document.getElementById('panelAdmin').style.display = sudah ? '' : 'none';
+    if (sudah) renderList();
+    document.getElementById('admin').scrollIntoView();
+  } catch(e){ toast('Terjadi error: ' + e.message); console.error(e); }
 }
 function loginAdmin(){
-  if (document.getElementById('passAdmin').value === getPass()) {
-    sessionStorage.setItem('desa_login','1');
-    document.getElementById('loginAdmin').style.display = 'none';
-    document.getElementById('panelAdmin').style.display = '';
-    document.getElementById('loginErr').textContent = '';
-    renderList();
-  } else document.getElementById('loginErr').textContent = 'Kata sandi salah.';
+  try {
+    if (document.getElementById('passAdmin').value === getPass()) {
+      setSesi('1');
+      document.getElementById('loginAdmin').style.display = 'none';
+      document.getElementById('panelAdmin').style.display = '';
+      document.getElementById('loginErr').textContent = '';
+      renderList();
+    } else document.getElementById('loginErr').textContent = 'Kata sandi salah.';
+  } catch(e){ toast('Terjadi error: ' + e.message); console.error(e); }
 }
-function logoutAdmin(){ sessionStorage.removeItem('desa_login');
+function logoutAdmin(){ setSesi(null);
   document.getElementById('admin').style.display = 'none';
   document.getElementById('publik').style.display = '';
 }
 function gantiPass(){
   const p = prompt('Kata sandi baru (min. 6 karakter):');
-  if (p && p.length >= 6) { localStorage.setItem(KEY_S, p); toast('Kata sandi diganti ✔'); }
+  if (p && p.length >= 6) { try { localStorage.setItem(KEY_S, p); } catch(e){} toast('Kata sandi diganti ✔'); }
   else if (p !== null) toast('Minimal 6 karakter');
 }
 
@@ -417,9 +424,12 @@ function eksporCSV(){
   const L = load(KEY_A);
   if (!L.length) return toast('Belum ada data');
   const kol = ['tiket','waktu','masuk','status','jenis','nama','nik','hp','ttl','rtrw','dusun','alamat','berkas','ekstra','ket'];
-  const csv = [kol.join(';')].concat(L.map(x => kol.map(k =>
-    '"' + String(k === 'ekstra' ? (x.ekstra || []).map(([a,b]) => a + '=' + b).join(' | ')
-      : x[k] ?? (k === 'berkas' ? x.berkas.join(', ') : '')).replace(/"/g,'""') + '"').join(';'))).join('\n');
+  const csv = [kol.join(';')].concat(L.map(x => kol.map(k => {
+    let v;
+    if (k === 'ekstra') v = (x.ekstra || []).map(([a,b]) => a + '=' + b).join(' | ');
+    else { v = x[k]; if (v === undefined || v === null) v = k === 'berkas' ? (x.berkas || []).join(', ') : ''; }
+    return '"' + String(v).replace(/"/g,'""') + '"';
+  }).join(';'))).join('\n');
   unduh('arsip-pengajuan-desa.csv', '\ufeff' + csv, 'text/csv'); toast('CSV terunduh ✔');
 }
 function eksporJSON(){ unduh('cadangan-desa.json', JSON.stringify(load(KEY_A)), 'application/json'); toast('Cadangan terunduh ✔'); }
