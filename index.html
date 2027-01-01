@@ -140,8 +140,8 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
 
     <div class="card">
       <h3>Kirim ke Petugas</h3>
+      <p class="file-note" style="margin-bottom:12px">📨 Pengajuan kamu akan dikirim otomatis ke: <b id="tujuanInfo">Petugas Desa</b></p>
       <div class="grid">
-        <div class="field"><label>No. WhatsApp Petugas Desa *</label><input id="waAdmin" inputmode="tel" placeholder="cth: 081234567890 atau 6281234567890"></div>
         <div class="field"><label>Keterangan / Keperluan</label><input id="ket" placeholder="cth: untuk melamar kerja"></div>
       </div>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
@@ -170,12 +170,28 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
   </div>
 </div>
 
-<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v6</div>
+<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v7</div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-window.__versi = 'v6-publik';
+window.__versi = 'v7-publik';
+/* Nomor WhatsApp petugas — bisa diganti tanpa menyentuh kode aplikasi:
+   cukup edit file "nomor-wa.json" di repo GitHub (github.com → repo → file → ikon pensil → simpan). */
+var WA_PETUGAS_DEFAULT = '6282394957727';
+window.__nomorWA = WA_PETUGAS_DEFAULT;
+try {
+  fetch('nomor-wa.json', {cache: 'no-store'})
+    .then(function(r){ if (r.ok) return r.json(); throw 0; })
+    .then(function(cfg){
+      if (cfg && cfg.nomor) {
+        window.__nomorWA = normalisasiWA(cfg.nomor);
+        var t = document.getElementById('tujuanInfo');
+        if (t) t.textContent = (cfg.label || 'Petugas Desa') + ' (' + cfg.nomor + ')';
+      }
+    })
+    .catch(function(){ /* fallback: pakai nomor bawaan di atas */ });
+} catch(e){}
 window.onerror = function(msg, src, line) {
   var b = document.getElementById('toast');
   if (b) { b.textContent = 'ERROR: ' + msg + ' (baris ' + line + ')'; b.classList.add('show'); }
@@ -246,7 +262,7 @@ document.getElementById('fPengajuan').onsubmit = function(e){
     return;
   }
   var g = function(id){ return document.getElementById(id).value.trim(); };
-  var wajib = [['nama','Nama lengkap'], ['hp','No. HP / WhatsApp'], ['waAdmin','No. WhatsApp petugas']];
+  var wajib = [['nama','Nama lengkap'], ['hp','No. HP / WhatsApp']];
   for (var wi = 0; wi < wajib.length; wi++) {
     if (!g(wajib[wi][0])) {
       toast('⚠ Kolom "' + wajib[wi][1] + '" belum diisi');
@@ -254,8 +270,7 @@ document.getElementById('fPengajuan').onsubmit = function(e){
       return;
     }
   }
-  var wa = normalisasiWA(g('waAdmin'));
-  if (wa.length < 9) return toast('⚠ Nomor WhatsApp petugas sepertinya belum lengkap');
+  var wa = window.__nomorWA || WA_PETUGAS_DEFAULT;
   var tiket = 'DES-' + String(Date.now()).slice(-6);
   var nama = g('nama'), nik = g('nik'), hp = g('hp'), ttl = g('ttl'),
       rtrw = g('rtrw'), dusun = g('dusun'), alamat = g('alamat'), ket = g('ket');
