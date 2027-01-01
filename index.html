@@ -119,6 +119,7 @@ select.status{width:auto;padding:7px 10px;font-size:13.5px}
 
     <div class="card">
       <h3>Data Pemohon</h3>
+      <p class="file-note" style="margin-bottom:12px">🔒 Data yang kamu isi <b>tidak disimpan online</b> dan tidak tersimpan di HP ini — hanya dikirim lewat WhatsApp langsung ke petugas desa.</p>
       <div class="grid">
         <div class="field"><label>Nama Lengkap *</label><input id="nama" required></div>
         <div class="field"><label>NIK <small>(16 digit)</small></label><input id="nik" inputmode="numeric" maxlength="16" pattern="\d{16}"></div>
@@ -266,7 +267,7 @@ document.getElementById('fPengajuan').onsubmit = e => {
     'Berkas: ' + (data.berkas.length ? data.berkas.join(', ') : '-'),
     'Keterangan: ' + (data.ket || '-'), 'Waktu: ' + data.waktu, '#SELESAI#' ].join('\n');
 
-  const riwayat = load(KEY_P); riwayat.unshift(data); save(KEY_P, riwayat);
+  // Data TIDAK disimpan di browser warga — hanya dikirim via WhatsApp ke petugas.
 
   document.getElementById('noTiket').textContent = 'No. Tiket: ' + tiket;
   document.getElementById('teksPesan').textContent = L;
