@@ -121,9 +121,9 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
       <h3>Data Pemohon</h3>
       <p class="file-note" style="margin-bottom:12px">🔒 Data yang kamu isi <b>tidak disimpan online</b> dan tidak tersimpan di HP ini — hanya dikirim lewat WhatsApp langsung ke petugas desa.</p>
       <div class="grid">
-        <div class="field"><label>Nama Lengkap *</label><input id="nama" required></div>
-        <div class="field"><label>NIK <small>(16 digit)</small></label><input id="nik" inputmode="numeric" maxlength="16" pattern="\d{16}"></div>
-        <div class="field"><label>No. HP / WhatsApp *</label><input id="hp" required inputmode="tel"></div>
+        <div class="field"><label>Nama Lengkap *</label><input id="nama"></div>
+        <div class="field"><label>NIK <small>(16 digit, kalau ada)</small></label><input id="nik" inputmode="numeric" maxlength="16"></div>
+        <div class="field"><label>No. HP / WhatsApp *</label><input id="hp" inputmode="tel"></div>
         <div class="field"><label>Tempat, Tgl Lahir</label><input id="ttl" placeholder="cth: Wonosobo, 12-05-1990"></div>
         <div class="field"><label>RT / RW</label><input id="rtrw" placeholder="cth: 02 / 03"></div>
         <div class="field"><label>Dusun / Lingkungan</label><input id="dusun"></div>
@@ -141,7 +141,7 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
     <div class="card">
       <h3>Kirim ke Petugas</h3>
       <div class="grid">
-        <div class="field"><label>No. WhatsApp Petugas Desa *</label><input id="waAdmin" inputmode="tel" placeholder="cth: 6281234567890" required></div>
+        <div class="field"><label>No. WhatsApp Petugas Desa *</label><input id="waAdmin" inputmode="tel" placeholder="cth: 081234567890 atau 6281234567890"></div>
         <div class="field"><label>Keterangan / Keperluan</label><input id="ket" placeholder="cth: untuk melamar kerja"></div>
       </div>
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
@@ -170,12 +170,12 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
   </div>
 </div>
 
-<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v5</div>
+<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v6</div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-window.__versi = 'v5-publik';
+window.__versi = 'v6-publik';
 window.onerror = function(msg, src, line) {
   var b = document.getElementById('toast');
   if (b) { b.textContent = 'ERROR: ' + msg + ' (baris ' + line + ')'; b.classList.add('show'); }
@@ -232,11 +232,30 @@ function resetForm(){
   try { window.scrollTo(0, 0); } catch(e){}
 }
 
+/* ubah 08xx / +62xx → 628xx */
+function normalisasiWA(no){
+  var n = String(no).replace(/\D/g, '');
+  if (n.indexOf('0') === 0) n = '62' + n.slice(1);
+  return n;
+}
 document.getElementById('fPengajuan').onsubmit = function(e){
   e.preventDefault();
-  if (!jenisDipilih) return toast('Pilih jenis permohonan dulu');
+  if (!jenisDipilih) {
+    toast('⚠ Pilih dulu jenis permohonan di atas (Ket. Usaha, SKTM, dll.)');
+    try { document.getElementById('chipsJenis').scrollIntoView(); } catch(err){}
+    return;
+  }
   var g = function(id){ return document.getElementById(id).value.trim(); };
-  var wa = g('waAdmin').replace(/\D/g, '');
+  var wajib = [['nama','Nama lengkap'], ['hp','No. HP / WhatsApp'], ['waAdmin','No. WhatsApp petugas']];
+  for (var wi = 0; wi < wajib.length; wi++) {
+    if (!g(wajib[wi][0])) {
+      toast('⚠ Kolom "' + wajib[wi][1] + '" belum diisi');
+      try { var el = document.getElementById(wajib[wi][0]); el.focus(); el.scrollIntoView(); } catch(err){}
+      return;
+    }
+  }
+  var wa = normalisasiWA(g('waAdmin'));
+  if (wa.length < 9) return toast('⚠ Nomor WhatsApp petugas sepertinya belum lengkap');
   var tiket = 'DES-' + String(Date.now()).slice(-6);
   var nama = g('nama'), nik = g('nik'), hp = g('hp'), ttl = g('ttl'),
       rtrw = g('rtrw'), dusun = g('dusun'), alamat = g('alamat'), ket = g('ket');
