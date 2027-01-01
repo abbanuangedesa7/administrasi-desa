@@ -163,18 +163,19 @@ pre.ringkasan{background:#fff;border:1px solid var(--line);border-radius:8px;pad
         <li>Simpan/kumpulkan nomor tiket untuk menanyakan status ke petugas.</li>
       </ol>
       <pre class="ringkasan" id="teksPesan"></pre>
-      <a class="btn wa" id="btnWA" target="_blank" rel="noopener">Kirim via WhatsApp</a>
+      <a class="btn wa" id="btnWA" rel="noopener">Kirim via WhatsApp</a>
       <button class="btn sec" onclick="resetForm()" style="margin-left:8px">Buat pengajuan baru</button>
+      <p class="file-note" style="margin-top:12px">Kalau tombol di atas tidak membuka WhatsApp, tekan tautan cadangan ini: <a id="linkCadangan" href="#" rel="noopener" style="color:#1f8a4c;font-weight:600">buka WhatsApp</a></p>
     </div>
   </div>
 </div>
 
-<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v7</div>
+<div style="text-align:center;color:#a5a295;font-size:11px;margin-top:34px">Layanan Desa Abbanuange · v8</div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-window.__versi = 'v7-publik';
+window.__versi = 'v8-publik';
 /* Nomor WhatsApp petugas — bisa diganti tanpa menyentuh kode aplikasi:
    cukup edit file "nomor-wa.json" di repo GitHub (github.com → repo → file → ikon pensil → simpan). */
 var WA_PETUGAS_DEFAULT = '6282394957727';
@@ -293,7 +294,10 @@ document.getElementById('fPengajuan').onsubmit = function(e){
   // Data TIDAK disimpan di browser warga — hanya dikirim via WhatsApp ke petugas.
   document.getElementById('noTiket').textContent = 'No. Tiket: ' + tiket;
   document.getElementById('teksPesan').textContent = L;
-  document.getElementById('btnWA').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(L);
+  var urlWA = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(L);
+  document.getElementById('btnWA').href = urlWA;
+  var cad = document.getElementById('linkCadangan');
+  if (cad) cad.href = urlWA;
   document.getElementById('fPengajuan').style.display = 'none';
   document.getElementById('hasil').style.display = '';
   try { document.getElementById('hasil').scrollIntoView(); } catch(e){}
